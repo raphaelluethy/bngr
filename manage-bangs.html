@@ -92,6 +92,22 @@
         </div>
       </form>
 
+      <!-- Import/Export Buttons -->
+      <div class="mb-8 flex justify-end gap-4">
+        <button
+          id="exportButton"
+          class="px-4 py-2 bg-zinc-600 text-white rounded-lg hover:bg-zinc-700 transition-colors duration-300"
+        >
+          Export Bangs
+        </button>
+        <button
+          id="importButton"
+          class="px-4 py-2 bg-zinc-600 text-white rounded-lg hover:bg-zinc-700 transition-colors duration-300"
+        >
+          Import Bangs
+        </button>
+      </div>
+
       <!-- Bangs Table -->
       <div
         class="overflow-x-auto bg-zinc-200 dark:bg-zinc-800 rounded-lg shadow-lg border border-zinc-300 dark:border-zinc-700 transition-colors duration-300"
@@ -111,6 +127,47 @@
             <!-- Rows will be added dynamically -->
           </tbody>
         </table>
+      </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div
+      id="importModal"
+      class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50"
+    >
+      <div
+        class="bg-zinc-100 dark:bg-zinc-800 rounded-lg shadow-xl max-w-2xl w-full mx-4 p-6 border border-zinc-300 dark:border-zinc-700"
+      >
+        <h2 class="text-2xl font-bold mb-4">Import Bangs</h2>
+        <div
+          class="bg-amber-100 dark:bg-amber-900/50 border border-amber-400 dark:border-amber-600 text-amber-800 dark:text-amber-200 px-4 py-3 rounded-lg mb-4"
+        >
+          <strong>Warning:</strong> Importing will overwrite all existing custom
+          bangs. This action cannot be undone.
+        </div>
+        <label for="importData" class="block text-sm font-medium mb-2"
+          >Paste your exported bangs JSON below:</label
+        >
+        <textarea
+          id="importData"
+          rows="10"
+          class="w-full bg-white dark:bg-zinc-700 border border-zinc-400 dark:border-zinc-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-zinc-500 text-zinc-800 dark:text-zinc-200 font-mono text-sm transition-colors duration-300"
+          placeholder='{"version": 1, "bangs": [...]}'
+        ></textarea>
+        <div class="flex justify-end gap-4 mt-4">
+          <button
+            id="cancelImportButton"
+            class="px-4 py-2 bg-zinc-300 dark:bg-zinc-700 text-zinc-800 dark:text-gray-300 rounded-lg hover:bg-zinc-400 dark:hover:bg-zinc-600 transition-colors duration-300"
+          >
+            Cancel
+          </button>
+          <button
+            id="confirmImportButton"
+            class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors duration-300"
+          >
+            Import & Overwrite
+          </button>
+        </div>
       </div>
     </div>
 

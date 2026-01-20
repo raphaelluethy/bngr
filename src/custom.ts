@@ -1,4 +1,5 @@
 import { db, type CustomBang } from "./db";
+import { serializeCustomBangs, parseCustomBangsExport } from "./bangs-transfer";
 
 // DOM Elements
 const bangForm = document.getElementById("bangForm") as HTMLFormElement;
@@ -15,6 +16,24 @@ const bangsTableBody = document.getElementById(
     "bangsTableBody",
 ) as HTMLTableSectionElement;
 const notification = document.getElementById("notification") as HTMLDivElement;
+
+// Import/Export DOM Elements
+const exportButton = document.getElementById(
+    "exportButton",
+) as HTMLButtonElement;
+const importButton = document.getElementById(
+    "importButton",
+) as HTMLButtonElement;
+const importModal = document.getElementById("importModal") as HTMLDivElement;
+const importDataTextarea = document.getElementById(
+    "importData",
+) as HTMLTextAreaElement;
+const cancelImportButton = document.getElementById(
+    "cancelImportButton",
+) as HTMLButtonElement;
+const confirmImportButton = document.getElementById(
+    "confirmImportButton",
+) as HTMLButtonElement;
 
 // Load bangs
 async function loadBangs() {
@@ -115,6 +134,82 @@ cancelButton.addEventListener("click", () => {
     bangForm.reset();
     editIdInput.value = "";
     cancelButton.classList.add("hidden");
+});
+
+// Export bangs to clipboard
+exportButton.addEventListener("click", async () => {
+    try {
+        const bangs = await db.customBangs.toArray();
+        if (bangs.length === 0) {
+            showNotification("No bangs to export", true);
+            return;
+        }
+        const exportData = serializeCustomBangs(bangs);
+        await navigator.clipboard.writeText(exportData);
+        showNotification(`Exported ${bangs.length} bang(s) to clipboard`);
+    } catch (error) {
+        showNotification("Failed to export bangs", true);
+        console.error("Error exporting bangs:", error);
+    }
+});
+
+// Show import modal
+importButton.addEventListener("click", () => {
+    importDataTextarea.value = "";
+    importModal.classList.remove("hidden");
+    importModal.classList.add("flex");
+});
+
+// Cancel import
+cancelImportButton.addEventListener("click", () => {
+    importModal.classList.add("hidden");
+    importModal.classList.remove("flex");
+    importDataTextarea.value = "";
+});
+
+// Close modal when clicking outside
+importModal.addEventListener("click", (e) => {
+    if (e.target === importModal) {
+        importModal.classList.add("hidden");
+        importModal.classList.remove("flex");
+        importDataTextarea.value = "";
+    }
+});
+
+// Confirm import
+confirmImportButton.addEventListener("click", async () => {
+    const importData = importDataTextarea.value.trim();
+
+    if (!importData) {
+        showNotification("Please paste your bangs data", true);
+        return;
+    }
+
+    const result = parseCustomBangsExport(importData);
+
+    if (!result.success) {
+        showNotification(result.error, true);
+        return;
+    }
+
+    try {
+        // Clear existing bangs and add new ones
+        await db.customBangs.clear();
+        await db.customBangs.bulkAdd(result.bangs);
+
+        // Close modal and refresh
+        importModal.classList.add("hidden");
+        importModal.classList.remove("flex");
+        importDataTextarea.value = "";
+
+        await loadBangs();
+        showNotification(
+            `Imported ${result.bangs.length} bang(s) successfully`,
+        );
+    } catch (error) {
+        showNotification("Failed to import bangs", true);
+        console.error("Error importing bangs:", error);
+    }
 });
 
 // Initialize
