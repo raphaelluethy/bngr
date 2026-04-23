@@ -9,14 +9,14 @@ export default {
   theme: {
     extend: {
       backgroundImage: {
-        'linear-45': 'linear-gradient(45deg, var(--tw-gradient-stops))',
+        "linear-45": "linear-gradient(45deg, var(--tw-gradient-stops))",
       },
     },
   },
   plugins: [],
   variants: {
     extend: {
-      backgroundImage: ['firefox'],
+      backgroundImage: ["firefox"],
     },
   },
 };
